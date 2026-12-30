@@ -23,7 +23,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .top h2{flex:1;margin:0;font-size:19px;font-weight:400;text-align:center;color:#fff}
 .ic{width:46px;height:46px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);font-size:20px;flex:none;display:grid;place-items:center;line-height:1}
 .ic:active,.btn:active,.isl:active,.ch:active{transform:translateY(4px)}
-.stars{background:var(--paper);border:3px solid var(--ink);border-radius:99px;height:46px;padding:0 14px 0 10px;display:flex;align-items:center;gap:8px;flex:1;min-width:0;max-width:260px}
+.stars{background:var(--paper);border:3px solid var(--ink);border-radius:99px;height:46px;padding:0 14px 0 10px;display:flex;align-items:center;gap:8px;flex:1;min-width:0;max-width:260px;margin-right:auto}
+.mus{position:relative}.mus.mute::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--coral);transform:rotate(-45deg)}
 .bar{flex:1;height:14px;border-radius:9px;background:#e7dcc3;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .4s}
 .sp{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:10px 22px;border:3px solid var(--ink);border-radius:20px;background:var(--sun);box-shadow:0 5px 0 var(--ink);font-size:19px}
@@ -130,7 +131,7 @@ const LOOK=['大犬天','人入八','右石左','目日白百','土上王玉','�
 
 /* ===== セーブ ===== */
 const KEY='kanji1-save';
-let S={lv:{},wk:{},st:{},egg:0,got:[],boss:[],bud:null,best:0,snd:1,t:0};
+let S={lv:{},wk:{},st:{},egg:0,got:[],boss:[],bud:null,best:0,snd:1,bgm:1,t:0};
 const HUB='https://datakehiro.github.io';
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(window.top!==window)try{window.top.postMessage({app:KEY,type:'save',data:JSON.stringify(S)},HUB)}catch(e){}}
@@ -148,7 +149,38 @@ function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(
 document.addEventListener('pointerup',()=>{try{ac()}catch(e){}});
 function tone(f,at,d,type,v){if(!S.snd)return;const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+at;o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.16,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.03);return o}
 const sfx={ok(n){const b=523*Math.pow(1.0595,Math.min(n||0,12));[1,1.26,1.5].forEach((m,i)=>tone(b*m,i*.07,.22))},ng(){tone(230,0,.16,'sine');tone(180,.13,.25,'sine')},pop(){const o=tone(700,0,.13,'square',.09);if(o)o.frequency.exponentialRampToValueAtTime(160,AC.currentTime+.12)},tap(){tone(640,0,.07,'sine',.1)},win(){[523,523,523,659,784,659,784,1046].forEach((f,i)=>tone(f,i*.12,.28))},egg(){tone(900,0,.05,'square',.08);tone(500,.05,.08,'square',.08)}};
-function talk(t){if(!S.snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function talk(t){if(!S.snd||!window.speechSynthesis)return;duck(700+t.length*260);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+
+/* ===== BGM (オリジナル) : 8ぶおんぷ x 8しょうせつ の くりかえし。すうじは MIDI、0は やすみ ===== */
+const SONG={
+ home:{bpm:98,wave:'triangle',vol:.075,ch:[[48,64,67],[45,60,64],[41,60,65],[43,59,62],[48,64,67],[45,60,64],[43,59,65],[48,64,67]],
+  mel:'76 0 79 0 84 0 79 0|81 0 76 0 72 0 76 0|77 0 81 0 84 81 77 0|79 0 0 0 74 0 0 0|76 0 79 0 84 0 86 0|88 0 84 0 81 0 0 0|77 79 81 0 79 77 74 0|72 0 0 0 0 0 0 0'},
+ battle:{bpm:146,wave:'square',vol:.03,drum:1,ch:[[45,60,64],[41,60,65],[43,59,62],[45,60,64],[45,60,64],[41,60,65],[43,59,62],[45,60,64]],
+  mel:'69 0 72 76 0 74 72 74|77 0 76 72 0 69 0 0|71 0 74 79 0 77 76 74|76 0 0 72 69 0 0 0|69 0 72 76 0 81 79 76|77 0 81 77 0 76 72 0|74 76 77 79 0 77 74 71|69 0 69 0 69 0 0 0'},
+ pop:{bpm:134,wave:'triangle',vol:.075,drum:1,ch:[[41,60,65],[48,64,67],[50,65,69],[46,62,65],[41,60,65],[48,64,70],[46,62,67],[41,60,65]],
+  mel:'72 0 77 0 81 0 77 0|79 0 76 0 72 0 0 0|74 0 77 0 81 0 86 0|82 0 81 79 77 0 0 0|72 0 77 0 81 0 84 0|82 0 79 0 76 0 0 0|74 77 79 0 76 79 82 0|77 0 81 0 77 0 0 0'}};
+Object.values(SONG).forEach(g=>g.mel=g.mel.split(/[ |]/).map(Number));
+let song=null,step=0,nextT=0,bus=null,duckTo=0;
+function bgm(n){if(song===n)return;song=n;step=0;nextT=0;
+ if(bus){const b=bus,t=AC.currentTime;bus=null;b.gain.cancelScheduledValues(t);b.gain.setTargetAtTime(0,t,.06);setTimeout(()=>b.disconnect(),600)}}
+function duck(ms){duckTo=Math.max(duckTo,Date.now()+ms)}
+function note(m,t,d,type,v,slide){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(440*Math.pow(2,(m-69)/12),t);if(slide)o.frequency.exponentialRampToValueAtTime(45,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.02)}
+function bgmTick(){
+ if(!AC||AC.state!=='running'||document.hidden)return;
+ if(!S.bgm||!song){if(bus)bgmStop();return}
+ if(!bus){bus=AC.createGain();bus.gain.value=0;bus.connect(AC.destination)}
+ bus.gain.setTargetAtTime(Date.now()<duckTo?.25:1,AC.currentTime,.12);
+ const g=SONG[song],len=30/g.bpm;if(nextT<AC.currentTime)nextT=AC.currentTime+.06;
+ while(nextT<AC.currentTime+.35){const i=step%64,b=i%8,c=g.ch[i>>3],m=g.mel[i];
+  if(m){let h=1;while(h<4&&i+h<64&&!g.mel[i+h])h++;note(m,nextT,len*h*.95+.08,g.wave,g.vol)}
+  if(b%4===0)note(b?c[0]+7:c[0],nextT,len*2.4,'triangle',.1);
+  if(b%2===1){note(c[1],nextT,len*.9,'sine',.028);note(c[2],nextT,len*.9,'sine',.028)}
+  if(g.drum){if(b%4===0)note(57,nextT,.11,'sine',.13,1);if(b%4===2)note(103,nextT,.035,'square',.012)}
+  nextT+=len;step++}}
+function bgmStop(){const n=song;song=null;bgm('');song=n}
+setInterval(bgmTick,90);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){if(window.speechSynthesis)speechSynthesis.cancel();AC.suspend()}else AC.resume().catch(()=>{})});
 
 /* ===== モンスター ===== */
 const NAMES=['カズドン','ソラモコ','モリンゴ','ガブワン','オウサマン','マナビー','イロポン','マチゴン',
@@ -188,13 +220,14 @@ function yomiChoices(w){const own=new Set(K[w.k].w.map(x=>x.y));const c=WORDS.fi
 
 /* ===== ホーム ===== */
 function home(){
- const wk=weak(),e=Math.min(S.egg,NEED);
- screen(`<div class="scr sea"><div class="top"><div class="stars" aria-label="たまごまで">🥚<div class="bar"><i style="width:${e/NEED*100}%"></i></div>${e}/${NEED}</div><span class="sp"></span><button class="ic" id="snd" aria-label="おと">${S.snd?'🔊':'🔇'}</button></div>
+ const wk=weak(),e=Math.min(S.egg,NEED);bgm('home');
+ screen(`<div class="scr sea"><div class="top"><div class="stars" aria-label="たまごまで">🥚<div class="bar"><i style="width:${e/NEED*100}%"></i></div>${e}/${NEED}</div><button class="ic mus ${S.bgm?'':'mute'}" id="mus" aria-label="おんがく">🎵</button><button class="ic" id="snd" aria-label="おと">${S.snd?'🔊':'🔇'}</button></div>
  <div class="scroll"><div class="hero"><button class="mon bob" id="bud" aria-label="あいぼう">${mon(bud())}</button><h1>かんじ<br><b>モンスターじま</b></h1></div>
  <div class="wrap"><div class="games"><button class="btn r" id="bal">🎈 ふうせん<br>わり</button><button class="btn" id="mix">🎲 おまかせ<br>バトル</button><button class="btn w" id="wk">💪 にがて<br>たいじ ${wk.length||''}</button><button class="btn w" id="book">📖 ずかん</button></div>
  <div class="isls">${ISL.map((s,i)=>{const st=S.st[i]||0;return`<button class="isl" data-i="${i}"><span class="mon">${mon(i)}</span><span class="land"><span class="nm">${s[0]}</span><span class="st">${[1,2,3].map(n=>`<span class="${n>st?'off':''}">⭐</span>`).join('')}</span></span></button>`}).join('')}</div></div></div></div>`);
  on('.isl',b=>{sfx.tap();choose(+b.dataset.i)});
  on('#snd',b=>{S.snd=S.snd?0:1;save();b.textContent=S.snd?'🔊':'🔇';if(S.snd)sfx.ok(0);else if(window.speechSynthesis)speechSynthesis.cancel()});
+ on('#mus',b=>{S.bgm=S.bgm?0:1;save();b.classList.toggle('mute',!S.bgm);bgmTick()});
  on('#bud',b=>{sfx.ok(rnd(8));b.classList.remove('bob');b.classList.add('laugh');later(()=>{b.className='mon bob'},700);burst(...mid(b),6,['💖','🎵'])});
  on('#bal',()=>{sfx.tap();balloon()});on('#book',()=>{sfx.tap();book(0)});
  on('#mix',()=>{sfx.tap();modes('おまかせ バトル',shuf(KS).sort((a,b)=>lv(a)-lv(b)+(Math.random()*4-2)).slice(0,10),rnd(8),null)});
@@ -208,7 +241,7 @@ function modes(t,ks,m,isl){const v=modal(`<div class="mon">${mon(m)}</div><h3>${
 
 /* ===== バトル ===== */
 function battle(title,ks,m,isl,mode){
- let q=shuf(ks),total=ks.length,left=total,combo=0,max=0,miss=0,cur,lock=0;
+ let q=shuf(ks),total=ks.length,left=total,combo=0,max=0,miss=0,cur,lock=0;bgm(null);bgm('battle');
  screen(`<div class="scr ground"><div class="top"><button class="ic" id="x" aria-label="やめる">✕</button><span>❤️</span><div class="hp"><i style="width:100%"></i></div></div><div class="stage"><div class="mon bud bob">${mon(bud())}</div><div class="mon foe bob">${mon(m)}</div></div><div class="q"></div><div class="ans"></div></div>`);
  on('#x',()=>{sfx.tap();save();home()});
  const foe=$('.foe'),scr=app.firstChild,hush=()=>app.querySelectorAll('.react').forEach(e=>e.remove());
@@ -236,7 +269,7 @@ function battle(title,ks,m,isl,mode){
   if(cur.type==='y')$('.q').innerHTML=`<div class="big ${cur.w.w.length>2?'long':''}">${cur.w.w}</div><div class="yomi" style="font-size:26px">${cur.w.e} ${cur.w.y}</div>`;else if($('.fr b'))$('.fr b').textContent=cur.k;
   later(next,cur.bad?1500:1150)}
  function win(){
-  foe.className='mon foe ko';sfx.win();
+  foe.className='mon foe ko';bgm(null);sfx.win();
   const st=miss<=1?3:miss<=3?2:1,isNew=isl!=null&&!S.boss.includes(isl);
   if(isl!=null){S.st[isl]=Math.max(S.st[isl]||0,st);if(isNew)S.boss.push(isl)}S.egg+=st;save();
   for(let i=0;i<5;i++)later(()=>burst(rnd(innerWidth),rnd(innerHeight*.6),12,['🎉','⭐','🎊','💖']),i*260);
@@ -248,12 +281,13 @@ function battle(title,ks,m,isl,mode){
 function hatch(){let c=0;const pool=[];for(let n=9;n<32;n++)if(!S.got.includes(n)&&(n<31||S.got.length>=22))pool.push(n);
  const v=modal(`<h3>たまごが うごいてる！<br>つついてみよう</h3><button class="egg" aria-label="たまご">${EGG(0)}</button>`);
  const b=$('.egg',v);b.onclick=()=>{c++;sfx.egg();if(c<4){b.innerHTML=EGG(c-1);b.classList.remove('w');void b.offsetWidth;b.classList.add('w');return}
-  if(c>4)return;const n=pick(pool);S.egg-=NEED;S.got.push(n);S.bud=n;save();sfx.win();burst(...mid(b),30,['🎉','✨','💖','⭐']);talk(NAMES[n]);
+  if(c>4)return;const n=pick(pool);S.egg-=NEED;S.got.push(n);S.bud=n;save();duck(2200);sfx.win();burst(...mid(b),30,['🎉','✨','💖','⭐']);talk(NAMES[n]);
   $('.card',v).innerHTML=`<div class="mon bob">${mon(n)}</div><h3>${NAMES[n]}が<br>うまれた！</h3><p>きょうから あいぼうだよ</p><button class="btn">よろしくね！</button>`;on('.btn',()=>{sfx.tap();home()},v)}}
 
 /* ===== ふうせんわり ===== */
 function balloon(){
  const seen=KS.filter(k=>S.lv[k]),pool=seen.length>=12?seen:KS.slice(0,30).concat(seen.filter(k=>KS.indexOf(k)>=30));
+ bgm(null);bgm('pop');
  let bs=[],score=0,combo=0,time=45,target,last=0,spawnAt=0,go=0;
  screen(`<div class="scr"><div class="top" style="background:var(--deep)"><button class="ic" id="x" aria-label="やめる">✕</button><div class="hp"><i style="width:100%;background:var(--sun);transition:none"></i></div><span id="sc" style="color:#fff;font-size:22px;min-width:64px;text-align:right">🎈0</span></div><div class="q" style="min-height:92px;margin:0 auto 10px;border-radius:20px;z-index:3"></div><div class="fly"></div></div>`);
  app.firstChild.style.background='var(--deep)';
@@ -274,7 +308,7 @@ function balloon(){
   if(time<=0)return end();
   for(const b of bs.slice()){b.y-=b.v*dt;if(b.y<-70)kill(b);else place(b)}
   spawnAt-=dt;if(spawnAt<=0&&bs.length<7){spawn();spawnAt=.75}requestAnimationFrame(loop)}
- function end(){go=0;const nb=score>S.best;if(nb)S.best=score;save();sfx.win();burst(innerWidth/2,innerHeight/3,30,['🎈','🎉','⭐']);
+ function end(){go=0;bgm(null);const nb=score>S.best;if(nb)S.best=score;save();sfx.win();burst(innerWidth/2,innerHeight/3,30,['🎈','🎉','⭐']);
   const v=modal(`<div class="mon bob">${mon(bud())}</div><h3>${score}こ われたよ！</h3><p>${nb?'🏆 しんきろく！':'さいこう きろく '+S.best+'こ'}</p><button class="btn r" data-a="a">🎈 もういっかい</button><button class="btn w" data-a="h">しまへ もどる</button>`);on('.btn',b=>{sfx.tap();b.dataset.a==='a'?balloon():home()},v)}
  $('.q').innerHTML='<div class="yomi">よういは いい？</div>';
  let n=3;(function cd(){const d=document.createElement('div');d.className='say';d.style.cssText='left:0;right:0;text-align:center;top:45%;font-size:90px';d.textContent=n||'スタート！';if(!n)d.style.fontSize='48px';app.append(d);setTimeout(()=>d.remove(),700);sfx.tap();if(n--)later(cd,650);else{go=1;ask();[.45,.65,.85].forEach(spawn);last=performance.now();requestAnimationFrame(loop)}})()}
