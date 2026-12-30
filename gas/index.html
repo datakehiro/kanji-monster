@@ -203,7 +203,7 @@ function home(){
 }
 function choose(i){modes(ISL[i][0],ISL_K(i),i,i)}
 function modes(t,ks,m,isl){const v=modal(`<div class="mon">${mon(m)}</div><h3>${t}</h3><div class="klist">${ks.join('')}</div>
- <button class="btn" data-m="y">山 → やま<br>よみを えらぶ</button><button class="btn r" data-m="k">やま → 山<br>かんじを えらぶ</button><button class="btn w" data-m="x">🎲 まぜまぜ</button><button class="btn w" data-m="">もどる</button>`);
+ <button class="btn" data-m="y">よみを えらぶ</button><button class="btn r" data-m="k">かんじを えらぶ</button><button class="btn w" data-m="x">🎲 まぜまぜ</button><button class="btn w" data-m="">もどる</button>`);
  on('.btn',b=>{sfx.tap();b.dataset.m?battle(t,ks,m,isl,b.dataset.m):v.remove()},v)}
 
 /* ===== バトル ===== */
