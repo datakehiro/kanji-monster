@@ -62,8 +62,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .stage .mon svg{width:100%;height:100%}
 .bob{animation:bob 1.8s ease-in-out infinite}
 .hp{flex:1;height:24px;border:3px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}.hp i{display:block;height:100%;background:var(--coral);transition:width .35s}
-.combo{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-size:clamp(22px,6vw,36px);color:var(--sun);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap;pointer-events:none;z-index:4}
-.combo span{display:block;animation:pop .35s}
+.react{position:absolute;z-index:8;pointer-events:none;white-space:nowrap;font-size:clamp(23px,6.6vw,34px);line-height:1.2;color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;animation:react .4s cubic-bezier(.2,1.6,.4,1) both}
+.react.ng{color:#fff}.react.hot{color:#ff9d2e;font-size:clamp(27px,7.8vw,42px)}
+@keyframes react{0%{transform:translateY(-22px) scale(.3);opacity:0}100%{transform:none;opacity:1}}
 .q{flex:none;margin:0 auto;width:calc(100% - 24px);max-width:640px;background:var(--paper);border:4px solid var(--ink);border-radius:26px;text-align:center;padding:10px 12px;position:relative;min-height:134px;display:flex;flex-direction:column;justify-content:center}
 .q small{font-size:14px;color:#5b6680}
 .q .big{font:600 clamp(56px,17vw,92px)/1.12 var(--kan)}
@@ -71,12 +72,12 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .q .yomi{font-size:clamp(30px,9vw,50px);line-height:1.25}
 .q .fr{font:600 30px/1.3 var(--kan)}.q .fr b{display:inline-block;width:1.15em;height:1.15em;border:3px dashed var(--coral);border-radius:8px;vertical-align:-.2em;line-height:1;color:var(--coral)}
 .q .spk{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#dff5f6;font-size:20px}
-.ans{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 12px 20px;width:100%;max-width:664px;margin:0 auto}
+.ans{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:30px 12px;padding:14px 12px 46px;width:100%;max-width:664px;margin:0 auto}
 .ch{min-height:clamp(66px,11vh,100px);border:4px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 5px 0 var(--ink);font-size:clamp(20px,6vw,30px);line-height:1.15;padding:4px}
 .ch.k{font:600 clamp(42px,12vw,62px)/1.1 var(--kan)}
 .ch.ok{background:#b9efb6;animation:pop .35s}.ch.ng{background:#d9dce3;color:#8a93a5;box-shadow:none;animation:shake .35s}
 .ch.hint{background:#fff1a8;animation:bob .7s infinite}
-@media(orientation:landscape) and (max-height:520px){.stage{min-height:70px;flex-basis:20%}.q{min-height:84px;padding:4px}.q .big,.q .big.long{font-size:46px}.q .yomi{font-size:28px}.ans{grid-template-columns:repeat(4,1fr);padding:8px 12px 12px}.ch{min-height:58px}.ch.k{font-size:38px}.ch{font-size:18px}.top{padding:5px 12px}}
+@media(orientation:landscape) and (max-height:520px){.stage{min-height:70px;flex-basis:20%}.q{min-height:84px;padding:4px}.q .big,.q .big.long{font-size:46px}.q .yomi{font-size:28px}.ans{grid-template-columns:repeat(4,1fr);padding:8px 12px 38px}.react,.react.hot{font-size:22px}.ch{min-height:58px}.ch.k{font-size:38px}.ch{font-size:18px}.top{padding:5px 12px}}
 @media(min-width:700px) and (min-height:600px){.q{min-height:190px}.q .fr{font-size:44px}}
 /* balloon */
 .fly{flex:1;position:relative;overflow:hidden;background:linear-gradient(#7fd3f7,#d9f4ff)}
@@ -208,11 +209,14 @@ function modes(t,ks,m,isl){const v=modal(`<div class="mon">${mon(m)}</div><h3>${
 /* ===== バトル ===== */
 function battle(title,ks,m,isl,mode){
  let q=shuf(ks),total=ks.length,left=total,combo=0,max=0,miss=0,cur,lock=0;
- screen(`<div class="scr ground"><div class="top"><button class="ic" id="x" aria-label="やめる">✕</button><span>❤️</span><div class="hp"><i style="width:100%"></i></div></div><div class="stage"><div class="mon bud bob">${mon(bud())}</div><div class="combo"></div><div class="mon foe bob">${mon(m)}</div></div><div class="q"></div><div class="ans"></div></div>`);
+ screen(`<div class="scr ground"><div class="top"><button class="ic" id="x" aria-label="やめる">✕</button><span>❤️</span><div class="hp"><i style="width:100%"></i></div></div><div class="stage"><div class="mon bud bob">${mon(bud())}</div><div class="mon foe bob">${mon(m)}</div></div><div class="q"></div><div class="ans"></div></div>`);
  on('#x',()=>{sfx.tap();save();home()});
- const foe=$('.foe'),say=(t)=>{$('.combo').innerHTML=t?`<span>${t}</span>`:''};
+ const foe=$('.foe'),scr=app.firstChild,hush=()=>app.querySelectorAll('.react').forEach(e=>e.remove());
+ // リアクションは えらんだ ボタンの すぐ したに だす
+ const say=(t,b,c)=>{hush();const d=document.createElement('div');d.className='react '+(c||'');d.textContent=t;scr.append(d);
+  d.style.left=Math.max(6,Math.min(b.offsetLeft+(b.offsetWidth-d.offsetWidth)/2,scr.clientWidth-d.offsetWidth-6))+'px';d.style.top=b.offsetTop+b.offsetHeight-3+'px'};
  function next(){
-  if(!left)return win();
+  hush();if(!left)return win();
   const k=q.shift(),w=word(k),type=mode==='x'?pick('yk'):mode;cur={k,w,type,bad:0};lock=0;
   if(type==='y'){$('.q').innerHTML=`<small>なんて よむ？</small><div class="big ${w.w.length>2?'long':''}">${w.w}</div>`;$('.ans').innerHTML=yomiChoices(w).map(y=>`<button class="ch" data-v="${y}">${y}</button>`).join('')}
   else{$('.q').innerHTML=`<small>どの かんじ？</small><div class="yomi">${w.e} ${w.y}</div>${w.w.length>1?`<div class="fr">${w.w.replace(k,'<b>？</b>')}</div>`:''}<button class="spk" aria-label="よみあげる">🔊</button>`;$('.ans').innerHTML=kanjiChoices(w).map(x=>`<button class="ch k" data-v="${x}">${x}</button>`).join('');talk(w.y);on('.spk',()=>talk(w.y))}
@@ -222,11 +226,11 @@ function battle(title,ks,m,isl,mode){
   const right=cur.type==='y'?cur.w.y:cur.k;
   if(b.dataset.v!==right){sfx.ng();b.classList.add('ng');foe.classList.remove('bob');foe.classList.add('laugh');later(()=>{foe.className='mon foe bob'},700);
    if(!cur.bad){cur.bad=1;miss++;combo=0;S.lv[cur.k]=0;S.wk[cur.k]=2;save()}
-   say('おしい！');app.querySelectorAll('.ch').forEach(c=>{if(c.dataset.v===right)c.classList.add('hint')});return}
+   say('おしい！',b,'ng');app.querySelectorAll('.ch').forEach(c=>{if(c.dataset.v===right)c.classList.add('hint')});return}
   lock=1;b.classList.remove('hint');b.classList.add('ok');talk(cur.w.y);
-  if(cur.bad){q.splice(Math.min(2,q.length),0,cur.k);sfx.tap();say('おぼえた！')}
+  if(cur.bad){q.splice(Math.min(2,q.length),0,cur.k);sfx.tap();say('おぼえた！',b)}
   else{combo++;max=Math.max(max,combo);left--;if(S.wk[cur.k])S.wk[cur.k]--;S.lv[cur.k]=Math.min(3,Math.max(0,lv(cur.k))+1);S.egg++;save();sfx.ok(combo);
-   say(combo>=10?'🔥 でんせつ！！':combo>=7?`🔥 ${combo} コンボ！！`:combo>=5?`すごい！ ${combo} コンボ`:combo>=2?`${combo} コンボ！`:pick(['やったね！','いいぞ！','せいかい！']));
+   say(combo>=10?'🔥 でんせつ！！':combo>=7?`🔥 ${combo} コンボ！！`:combo>=5?`すごい！ ${combo} コンボ`:combo>=2?`${combo} コンボ！`:pick(['やったね！','いいぞ！','せいかい！']),b,combo>=5?'hot':'');
    const [x0,y0]=mid($('.bud')),[x1,y1]=mid(foe),s=document.createElement('div');s.className='bit';s.textContent=combo>=5?'🔥':'⭐';s.style.fontSize=30+Math.min(combo,10)*5+'px';app.append(s);
    s.animate([{transform:`translate(${x0}px,${y0-30}px)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-70}px) rotate(300deg)`},{transform:`translate(${x1-20}px,${y1-20}px) rotate(720deg)`}],{duration:330}).onfinish=()=>{s.remove();if(!foe.isConnected)return;foe.className='mon foe hit';burst(x1,y1,6+combo*2);$('.hp i').style.width=left/total*100+'%';later(()=>{if(left)foe.className='mon foe bob'},420)}}
   if(cur.type==='y')$('.q').innerHTML=`<div class="big ${cur.w.w.length>2?'long':''}">${cur.w.w}</div><div class="yomi" style="font-size:26px">${cur.w.e} ${cur.w.y}</div>`;else if($('.fr b'))$('.fr b').textContent=cur.k;
