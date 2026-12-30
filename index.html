@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>かんじモンスターじま</title>
+<meta name="description" content="小学1年生の漢字よみゲーム">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="かんじ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#3fc1c9">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;background:#3fc1c9;overflow:hidden;font-family:'Hiragino Maru Gothic ProN',sans-serif;color:#fff}
+#box{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+iframe{width:100%;height:100%;border:0;display:block;position:relative}
+#wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:20px;text-align:center}
+#wait img{width:120px;border-radius:27px;animation:b 1s ease-in-out infinite}
+@keyframes b{50%{transform:translateY(-14px)}}
+</style>
+</head>
+<body>
+<div id="box"><div id="wait"><img src="icon-192.png" alt=""><div id="msg">しまへ むかっています…</div></div></div>
+<script>
+// ゲーム本体 (Google Apps Script のウェブアプリ)
+const GAS_URL='https://script.google.com/macros/s/AKfycby_4mck_g01J7SC8jFM_mrIWSCS2WZ8SRPZ5ep2g_mUIcDyfoyenmzzdlP8tyYTB2J_fw/exec';
+const KEY='kanji1-save';
+// きろくは この端末の中だけに保存する(外部には送らない)
+addEventListener('message',e=>{
+  if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
+  const d=e.data;if(!d||d.app!==KEY)return;
+  try{
+    if(d.type==='save'&&typeof d.data==='string'&&d.data.length<50000)localStorage.setItem(KEY,d.data);
+    if(d.type==='load')e.source.postMessage({app:KEY,type:'data',data:localStorage.getItem(KEY)||'null'},e.origin);
+  }catch(_){}
+});
+if(!navigator.onLine)document.getElementById('msg').textContent='インターネットに つないでね';
+const f=document.createElement('iframe');f.src=GAS_URL;f.allow='autoplay';f.title='かんじモンスターじま';
+f.style.opacity=0;f.onload=()=>f.style.opacity=1;document.getElementById('box').append(f);
+</script>
+</body>
+</html>
